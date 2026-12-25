@@ -3,6 +3,8 @@
 A native Windows port of Transmission Remote GUI, written in C# with .NET 11 and WinUI 3.
 It lives beside the Lazarus sources and shares their `lang/` files and `flags.zip`.
 
+![Main window with the default theme](docs/default.png)
+
 ## Requirements
 
 - Windows 11 (build 22000) or later, x64 or ARM64
@@ -65,6 +67,10 @@ Choose the theme under *Tools > Application options > General*; it changes after
 *Deep Field* is a dark star chart and *Flight Deck* a light spaceship console, stored as `Theme=DeepField` or
 `Theme=FlightDeck` in `[Interface]`. Windows contrast themes override both.
 Their fonts, Exo 2, Tektur and Sofia Sans, are in `src/TransGui/Assets/Fonts` under the SIL Open Font License.
+
+| Deep Field | Flight Deck |
+| --- | --- |
+| ![Deep Field theme](docs/deep-field.png) | ![Flight Deck theme](docs/flight-deck.png) |
 
 ## Differences from the original
 
