@@ -1,10 +1,9 @@
 name: CI
 
+# Builds the original Lazarus application. In this fork it runs only for its release tags or by hand;
+# pull requests and master are checked by winui-release.yml.
 on:
-  pull_request:
-    branches: [master]
   push:
-    branches: [master]
     tags:
       - '*'
       # Tags of the WinUI application have their own workflow.
