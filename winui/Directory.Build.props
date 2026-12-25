@@ -4,7 +4,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <VersionPrefix>1.0.0</VersionPrefix>
+    <!-- VERSION.txt is also what the update check of older versions downloads. -->
+    <VersionPrefix>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION.txt').Trim())</VersionPrefix>
     <Product>Transmission Remote GUI</Product>
     <Copyright>Licensed under the GNU GPL v2 or later</Copyright>
     <InvariantGlobalization>false</InvariantGlobalization>

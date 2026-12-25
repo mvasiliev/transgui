@@ -3,10 +3,11 @@
     <Platform Name="x64" />
     <Platform Name="ARM64" />
   </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Folder Name="/src/">
-    <Project Path="src/TransGui.Core/TransGui.Core.csproj">
-      <Platform Project="AnyCPU" />
-    </Project>
+    <Project Path="src/TransGui.Core/TransGui.Core.csproj" />
     <Project Path="src/TransGui/TransGui.csproj">
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|ARM64" Project="ARM64" />
@@ -14,13 +15,9 @@
     </Project>
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/TransGui.Core.Tests/TransGui.Core.Tests.csproj">
-      <Platform Project="AnyCPU" />
-    </Project>
+    <Project Path="tests/TransGui.Core.Tests/TransGui.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
-    <Project Path="tools/MockDaemon/MockDaemon.csproj">
-      <Platform Project="AnyCPU" />
-    </Project>
+    <Project Path="tools/MockDaemon/MockDaemon.csproj" />
   </Folder>
 </Solution>

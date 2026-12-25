@@ -1,0 +1,106 @@
+name: WinUI Release
+
+# Builds the Windows 11 application in winui/. A tag such as winui-v1.0.0 also publishes a GitHub release;
+# other runs only keep the files as workflow artifacts.
+on:
+  push:
+    branches: [master, winui-init]
+    paths:
+      - 'winui/**'
+      - 'lang/**'
+      - '.github/workflows/winui-release.yml'
+    tags:
+      - 'winui-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: winui-release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    name: Build / ${{ matrix.arch }}
+    # The application needs Windows build 22000 or later, so windows-2022 cannot run it.
+    runs-on: windows-2025
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64, arm64]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check that the tag matches VERSION.txt
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $expected = 'winui-v' + (Get-Content winui/VERSION.txt -Raw).Trim()
+          if ($env:GITHUB_REF_NAME -cne $expected) {
+            throw "The tag is $env:GITHUB_REF_NAME, but winui/VERSION.txt requires $expected"
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Test
+        if: matrix.arch == 'x64'
+        run: dotnet test winui/tests/TransGui.Core.Tests
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --version=6.7.1 --allow-downgrade --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "Failed to install Inno Setup: $LASTEXITCODE" }
+
+      - name: Build
+        shell: pwsh
+        run: ./winui/setup/build.ps1 -Arch '${{ matrix.arch }}' -RequireSetup
+
+      - name: Install, start and uninstall
+        if: matrix.arch == 'x64'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem winui/artifacts/TransGui-*-setup.exe
+          ./winui/setup/smoke-test.ps1 -Setup $setup.FullName -Dir (Join-Path $env:RUNNER_TEMP 'transgui-smoke')
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: transgui-winui-${{ matrix.arch }}
+          path: |
+            winui/artifacts/TransGui-*.zip
+            winui/artifacts/TransGui-*-setup.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: transgui-winui-*
+          path: files
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd files
+          sha256sum TransGui-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt --verify-tag \
+            --title "Transmission Remote GUI for Windows 11 ${GITHUB_REF_NAME#winui-v}" --generate-notes

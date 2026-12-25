@@ -11,6 +11,8 @@ internal sealed partial class SingleInstance : IDisposable
 {
     private readonly string _name;
     private readonly Mutex _mutex;
+    // The installer looks for this name to find out whether the application is running.
+    private readonly Mutex _running = new(false, "TransGuiWinUI");
     private readonly CancellationTokenSource _cts = new();
 
     public bool IsFirst { get; }
@@ -60,5 +62,6 @@ internal sealed partial class SingleInstance : IDisposable
     {
         _cts.Cancel();
         _mutex.Dispose();
+        _running.Dispose();
     }
 }

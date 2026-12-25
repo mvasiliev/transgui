@@ -21,6 +21,22 @@ dotnet publish src/TransGui -c Release -r win-x64 --self-contained -o artifacts/
 The published folder needs no installation and no .NET runtime. For ARM64 use `-r win-arm64 -p:Platform=ARM64`.
 In Visual Studio open `TransGui.slnx` and choose the x64 or ARM64 platform.
 
+## Release
+
+1. Change the number in `VERSION.txt`, then commit and push.
+2. Tag that commit with the same number and push the tag:
+
+   ```powershell
+   git tag winui-v1.0.0
+   git push origin winui-v1.0.0
+   ```
+
+The *WinUI Release* workflow then tests the application and publishes a GitHub release with an installer and a zip
+for x64 and ARM64. The installer works without administrator rights. The files are not signed, so Windows
+SmartScreen may show a warning.
+
+To build the same files locally run `pwsh setup/build.ps1`; the installer needs Inno Setup 6.3 or later.
+
 ## Layout
 
 | Folder | Content |
@@ -29,6 +45,7 @@ In Visual Studio open `TransGui.slnx` and choose the x64 or ARM64 platform.
 | `src/TransGui` | WinUI 3 application |
 | `tests/TransGui.Core.Tests` | Unit tests, including RPC tests against the mock daemon |
 | `tools/MockDaemon` | In-memory Transmission daemon: `dotnet run --project tools/MockDaemon -- [port] [torrents] [user:password] [moveSeconds] [block]` |
+| `setup` | Installer script and release build |
 | `tools/MakeIcon.ps1` | Draws `src/TransGui/Assets/transgui.ico` |
 
 ## Settings
