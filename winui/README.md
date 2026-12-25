@@ -25,12 +25,17 @@ In Visual Studio open `TransGui.slnx` and choose the x64 or ARM64 platform.
 
 ## Release
 
-1. Change the number in `VERSION.txt`, then commit and push.
-2. Tag that commit with the same number and push the tag:
+`master` accepts changes only through pull requests, so the new version number needs one too.
+
+1. On a new branch change the number in `VERSION.txt`, then open a pull request to `master`.
+2. Merge it once the *WinUI Release* builds pass.
+3. Tag the merged commit on `master` with the same number and push the tag. For version 1.2.0:
 
    ```powershell
-   git tag winui-v1.0.0
-   git push origin winui-v1.0.0
+   git switch master
+   git pull
+   git tag winui-v1.2.0
+   git push origin winui-v1.2.0
    ```
 
 The *WinUI Release* workflow then tests the application and publishes a GitHub release with an installer and a zip
