@@ -82,12 +82,15 @@ internal sealed partial class AddTorrentDialog : AppDialog
         _spaceFor = path;
         _template.Text = _folder.FileTemplate;
         if (_session.RpcVersion < 15) return;
+        // Wait until typing pauses before asking the daemon.
+        await Task.Delay(400);
+        if (path != _spaceFor) return;
         try
         {
             var free = await _session.GetFreeSpaceAsync(path);
             if (path == _spaceFor) _space.Text = Fmt.Size(free, 0, "?");
         }
-        catch (Exception e) when (e is RpcException or OperationCanceledException or ObjectDisposedException) { _space.Text = "?"; }
+        catch (Exception e) when (e is RpcException or OperationCanceledException or ObjectDisposedException) { if (path == _spaceFor) _space.Text = "?"; }
     }
 
     private void Check(FileNode node, bool value)

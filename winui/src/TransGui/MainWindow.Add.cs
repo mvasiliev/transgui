@@ -161,7 +161,9 @@ public sealed partial class MainWindow
         async Task<int> MoveToAsync(string dir)
         {
             await s.Client.SendAsync("torrent-remove", new JsonObject { ["ids"] = new JsonArray(id) }, ct: s.Token);
-            return (await SendAddAsync(dir)).Id;
+            var (added, exists) = await SendAddAsync(dir);
+            // The daemon still has the torrent in the old folder; do not continue as if it was moved.
+            return exists ? throw new IOException(Loc.T("Torrent already exists in the list")) : added;
         }
 
         (string Hash, IReadOnlyList<string> Trackers) SourceInfo()

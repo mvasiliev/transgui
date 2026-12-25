@@ -6,10 +6,14 @@ using TransGui.Services;
 
 namespace TransGui.Dialogs;
 
-/// <summary>Editable list of remote folders with Browse (through path mappings) and Delete.</summary>
+/// <summary>Remote folder text with a list of recent folders, Browse (through path mappings) and Delete.</summary>
+/// <remarks>
+/// This is a TextBox and not an editable ComboBox: the Text of a ComboBox is only updated when the input is
+/// committed, so a dialog could read the previous folder instead of the one on the screen.
+/// </remarks>
 internal sealed partial class RemoteFolderBox : UserControl
 {
-    private readonly ComboBox _combo = new() { IsEditable = true, HorizontalAlignment = HorizontalAlignment.Stretch };
+    private readonly TextBox _text;
     private readonly FolderHistory _history;
 
     public event Action? Changed;
@@ -17,8 +21,26 @@ internal sealed partial class RemoteFolderBox : UserControl
     public RemoteFolderBox(FolderHistory history, PathMapper map, string initial, Action<string> error)
     {
         _history = history;
-        foreach (var e in history.Items.OrderBy(e => e.Path, StringComparer.CurrentCultureIgnoreCase)) _combo.Items.Add(e.Path);
-        if (initial.Length > 0 && !_combo.Items.Contains(initial)) _combo.Items.Insert(0, initial);
+        _text = Ui.Text(initial);
+        _text.IsSpellCheckEnabled = false;
+        _text.TextChanged += (_, _) => Changed?.Invoke();
+        _text.Loaded += (_, _) => _text.SelectAll();
+
+        var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.BottomEdgeAlignedRight };
+        var recent = IconButton("\uE70D", "Destination folder");
+        recent.Flyout = menu;
+        menu.Opening += (_, _) =>
+        {
+            menu.Items.Clear();
+            foreach (var path in Recent())
+            {
+                var item = new MenuFlyoutItem { Text = path };
+                item.Click += (_, _) => Path = path;
+                menu.Items.Add(item);
+            }
+        };
+        recent.IsEnabled = history.Items.Count > 0;
+
         var browse = new Button { Content = Loc.T("Browse...") };
         browse.Click += async (_, _) =>
         {
@@ -26,40 +48,33 @@ internal sealed partial class RemoteFolderBox : UserControl
             if (map.ToRemote(local) is { } remote) Path = remote;
             else error(Loc.T("Unable to find path mapping.\nUse the application's options to setup path mappings."));
         };
-        var delete = new Button { Content = new FontIcon { Glyph = "\uE74D", FontSize = 14 } };
-        ToolTipService.SetToolTip(delete, Loc.T("Delete destination folder"));
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(delete, Loc.T("Delete destination folder"));
+        var delete = IconButton("\uE74D", "Delete destination folder");
         delete.Click += (_, _) =>
         {
-            var path = Path;
-            if (history.Find(path) is { } e) history.Items.Remove(e);
-            _combo.Items.Remove(path);
-            Path = _combo.Items.Count > 0 ? (string)_combo.Items[0] : "";
+            if (history.Find(Path) is { } e) history.Items.Remove(e);
+            Path = Recent().FirstOrDefault() ?? "";
+            recent.IsEnabled = history.Items.Count > 0;
         };
-        Content = Ui.Fill(_combo, browse, delete);
-        // An editable ComboBox only shows a preset text after its template is applied.
-        _combo.Loaded += (_, _) => { if (string.IsNullOrEmpty(_combo.Text)) Path = initial; };
-        _path = initial;
-        _combo.SelectionChanged += (_, _) => { if (_combo.SelectedItem is string s) { _path = s; Changed?.Invoke(); } };
-        _combo.TextSubmitted += (_, e) => { _path = e.Text; e.Handled = true; Changed?.Invoke(); };
-        _combo.LostFocus += (_, _) => { if (!string.IsNullOrEmpty(_combo.Text) && _combo.Text != _path) { _path = _combo.Text; Changed?.Invoke(); } };
+        Content = Ui.Fill(_text, recent, browse, delete);
     }
-
-    private string _path;
 
     public string Path
     {
-        get => PathMapper.Correct(string.IsNullOrEmpty(_combo.Text) ? _path : _combo.Text);
-        set
-        {
-            _path = value;
-            if (_combo.Items.Contains(value)) _combo.SelectedItem = value;
-            else _combo.Text = value;
-            Changed?.Invoke();
-        }
+        get => PathMapper.Correct(_text.Text.Trim());
+        private set => _text.Text = value;
     }
 
     public string FileTemplate => _history.Find(Path)?.Template ?? "";
+
+    private IEnumerable<string> Recent() => _history.Items.Select(e => e.Path).Order(StringComparer.CurrentCultureIgnoreCase);
+
+    private static Button IconButton(string glyph, string name)
+    {
+        var button = new Button { Content = new FontIcon { Glyph = glyph, FontSize = 14 } };
+        ToolTipService.SetToolTip(button, Loc.T(name));
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, Loc.T(name));
+        return button;
+    }
 }
 
 internal sealed partial class MoveTorrentDialog : AppDialog
