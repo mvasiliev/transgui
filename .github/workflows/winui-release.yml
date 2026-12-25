@@ -102,5 +102,10 @@ jobs:
           cd files
           sha256sum TransGui-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt --verify-tag \
-            --title "Transmission Remote GUI for Windows 11 ${GITHUB_REF_NAME#winui-v}" --generate-notes
+          # The release may have been created by hand together with the tag.
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt
+          else
+            gh release create "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt --verify-tag \
+              --title "Transmission Remote GUI for Windows 11 ${GITHUB_REF_NAME#winui-v}" --generate-notes
+          fi
