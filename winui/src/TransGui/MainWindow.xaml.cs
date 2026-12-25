@@ -9,6 +9,7 @@ using TransGui.Controls;
 using TransGui.Core;
 using TransGui.Dialogs;
 using TransGui.Services;
+using TransGui.Themes;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
 using Windows.Storage;
@@ -41,6 +42,9 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitle);
         AppWindow.SetIcon(Path.Combine(AppEnvironment.AssetsDir, "transgui.ico"));
         Title = AppEnvironment.AppName;
+        AppTheme.ApplyWindow(this, Root, FilterPane, TorrentsPane, InfoPane);
+        AppTheme.ApplyHeader(Root, Toolbar, Body);
+        AppTheme.ApplyFilters(Filters);
         if (AppEnvironment.RightToLeft) Root.FlowDirection = FlowDirection.RightToLeft;
         Root.Loaded += (_, _) => _loaded.TrySetResult();
 

@@ -59,6 +59,13 @@ The first match decides where `transgui.ini` is stored:
 `--hidden` starts the application in the notification area. The original keys for `[Shortcuts]`, `[UserMenu]` and
 `GlobalHotkey` are supported.
 
+## Themes
+
+Choose the theme under *Tools > Application options > General*; it changes after a restart. *Default* follows Windows.
+*Deep Field* is a dark star chart and *Flight Deck* a light spaceship console, stored as `Theme=DeepField` or
+`Theme=FlightDeck` in `[Interface]`. Windows contrast themes override both.
+Their fonts, Exo 2, Tektur and Sofia Sans, are in `src/TransGui/Assets/Fonts` under the SIL Open Font License.
+
 ## Differences from the original
 
 - **Certificates are verified** for HTTPS connections. For a self-signed daemon certificate, tick

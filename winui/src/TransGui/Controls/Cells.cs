@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TransGui.Core;
+using TransGui.Themes;
 
 namespace TransGui.Controls;
 
@@ -44,6 +45,11 @@ public sealed partial class FillBar : Panel
         Children.Add(_bar);
     }
 
+    public void SetBrush(Brush brush)
+    {
+        if (_bar.Background != brush) _bar.Background = brush;
+    }
+
     public void Set(double percent)
     {
         var share = Math.Clamp(percent, 0, 100) / 100;
@@ -65,29 +71,61 @@ public sealed partial class FillBar : Panel
     }
 }
 
-/// <summary>Percentage drawn over a bar.</summary>
+/// <summary>Percentage drawn over a bar, or beside a colored one in the optional themes.</summary>
 public sealed partial class ProgressCell : Grid
 {
-    private readonly FillBar _bar = new("AccentFillColorSecondaryBrush", 0.45);
+    private readonly FillBar? _bar;
+    private readonly ThemedBar? _themed;
     private readonly TextBlock _text = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
 
     public ProgressCell()
     {
+        if (AppTheme.IsCustom)
+        {
+            Margin = new Thickness(8, 0, 8, 0);
+            ColumnSpacing = 6;
+            ColumnDefinitions.Add(new ColumnDefinition());
+            ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _themed = AppTheme.IsDeepField ? new SegmentBar("SegmentTrackBrush") : new GaugeBar("SegmentTrackBrush");
+            SizeChanged += (_, e) => Place(e.NewSize.Width >= 100);
+            Children.Add(_themed);
+            Children.Add(_text);
+            return;
+        }
         Margin = new Thickness(4, 3, 4, 3);
         CornerRadius = new CornerRadius(3);
         Background = Ui.Brush("ControlFillColorSecondaryBrush");
         BorderBrush = Ui.Brush("ControlStrokeColorDefaultBrush");
         BorderThickness = new Thickness(1);
+        _bar = new FillBar("AccentFillColorSecondaryBrush", 0.45);
         Children.Add(_bar);
         Children.Add(_text);
     }
 
-    public void Set(double percent, double fontSize)
+    /// <summary>Puts the text beside the bar, or over a dimmed one when the column is narrow.</summary>
+    private void Place(bool beside)
     {
+        SetColumn(_text, beside ? 1 : 0);
+        SetColumnSpan(_text, beside ? 1 : 2);
+        SetColumnSpan(_themed!, beside ? 1 : 2);
+        _themed!.Height = beside ? 10 : 16;
+        _themed.Opacity = beside ? 1 : 0.35;
+        _text.TextAlignment = beside ? TextAlignment.Right : TextAlignment.Center;
+    }
+
+    /// <param name="brush">Color of the bar; the default theme always uses the accent color.</param>
+    public void Set(double percent, double fontSize, string? brush = null)
+    {
+        if (_themed is not null)
+        {
+            _themed.Set(percent, Ui.Brush(brush ?? (percent >= 100 ? "SystemFillColorSuccessBrush" : "AccentTextFillColorPrimaryBrush")));
+            // A fixed width keeps the bars of all rows equally long.
+            _text.MinWidth = fontSize * 3.4;
+        }
         var text = Fmt.Percent(percent);
         if (_text.Text != text) _text.Text = text;
         _text.FontSize = fontSize - 1;
-        _bar.Set(percent);
+        _bar?.Set(percent);
     }
 }
 

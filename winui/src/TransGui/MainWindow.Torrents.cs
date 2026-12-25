@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using TransGui.Controls;
 using TransGui.Core;
 using TransGui.Services;
+using TransGui.Themes;
 using Windows.System;
 
 namespace TransGui;
@@ -41,7 +42,8 @@ public sealed partial class MainWindow
     {
         _activeTable = Torrents;
         TableColumn C(int id, string title, double width, Func<Torrent, string> text, Func<Torrent, IComparable>? sort = null,
-            CellAlign align = CellAlign.Left, bool visible = true) => TableColumn.For(id, title, width, text, sort, align, visible);
+            CellAlign align = CellAlign.Left, bool visible = true, Action<FrameworkElement, Torrent>? update = null) =>
+            TableColumn.For(id, title, width, text, sort, align, visible, update: update);
         string Date(double d) => Fmt.Date(d, _ini.ReadBool("MainForm", "FromNow"));
 
         Torrents.SetColumns(
@@ -52,13 +54,13 @@ public sealed partial class MainWindow
                 ((IconCell)e).Set(glyph, brush, t.Name, Torrents.RowFontSize, t.IsDeleted);
             }),
             C(1, "Size", 80, t => Fmt.Size(t.Size ?? t.SizeWhenDone, 0, "?"), t => t.Size ?? t.SizeWhenDone, CellAlign.Right),
-            TableColumn.For<Torrent>(2, "Done", 80, t => Fmt.Percent(t.Done), t => t.Done, create: () => new ProgressCell(),
-                update: (e, t) => ((ProgressCell)e).Set(t.Done, Torrents.RowFontSize)),
-            C(3, "Status", 100, t => t.StatusText),
+            TableColumn.For<Torrent>(2, "Done", AppTheme.IsCustom ? 140 : 80, t => Fmt.Percent(t.Done), t => t.Done, create: () => new ProgressCell(),
+                update: (e, t) => ((ProgressCell)e).Set(t.Done, Torrents.RowFontSize, t.Done >= 100 ? null : StateIcon(t.State).Brush)),
+            C(3, "Status", 100, t => t.StatusText, update: (e, t) => AppTheme.Tint(e, StateIcon(t.State).Brush)),
             C(4, "Seeds", 65, t => Fmt.Seeds(t.Seeds, t.SeedsTotal), t => (t.SeedsTotal, t.Seeds), CellAlign.Right),
             C(5, "Peers", 65, t => Fmt.Peers(t.Peers, t.LeechersTotal), t => (t.LeechersTotal, t.Peers), CellAlign.Right),
-            C(6, "Down speed", 95, t => Fmt.SpeedOrEmpty(t.DownSpeed), t => t.DownSpeed, CellAlign.Right),
-            C(7, "Up speed", 95, t => Fmt.SpeedOrEmpty(t.UpSpeed), t => t.UpSpeed, CellAlign.Right),
+            C(6, "Down speed", 95, t => Fmt.SpeedOrEmpty(t.DownSpeed), t => t.DownSpeed, CellAlign.Right, update: (e, _) => AppTheme.Tint(e, "AccentTextFillColorPrimaryBrush")),
+            C(7, "Up speed", 95, t => Fmt.SpeedOrEmpty(t.UpSpeed), t => t.UpSpeed, CellAlign.Right, update: (e, _) => AppTheme.Tint(e, "SystemFillColorSuccessBrush")),
             C(8, "ETA", 80, t => Fmt.Eta(t.Eta), t => t.Eta, CellAlign.Right),
             C(9, "Ratio", 60, t => Fmt.Ratio(t.Ratio), t => t.Ratio ?? -1, CellAlign.Right),
             C(10, "Downloaded", 90, t => Fmt.Size(t.Downloaded ?? -1, 0, ""), t => t.Downloaded ?? -1, CellAlign.Right, false),
@@ -263,7 +265,8 @@ public sealed partial class MainWindow
     private static (TorrentFilter? Filter, ListViewItem Item, TextBlock Text, TextBlock Count) FilterRow(TorrentFilter? filter, string text, string glyph)
     {
         var label = new TextBlock { Text = text, TextTrimming = TextTrimming.CharacterEllipsis };
-        var count = new TextBlock { Foreground = Ui.Brush("TextFillColorSecondaryBrush"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        // The orange of the chosen filter needs the darker text.
+        var count = new TextBlock { Foreground = Ui.Brush(AppTheme.IsFlightDeck ? "TextFillColorPrimaryBrush" : "TextFillColorSecondaryBrush"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
         var item = new ListViewItem { MinHeight = 28, Padding = new Thickness(12, 0, 10, 0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
         if (filter is null)
         {

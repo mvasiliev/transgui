@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using TransGui.Themes;
 using Windows.UI;
 
 namespace TransGui.Controls;
@@ -11,7 +12,7 @@ namespace TransGui.Controls;
 public sealed partial class PiecesBar : Grid
 {
     private readonly Image _image = new() { Stretch = Stretch.Fill };
-    private readonly FillBar _progress = new("AccentFillColorDefaultBrush");
+    private readonly FillBar _progress = new(AppTheme.IsCustom ? "HighlightBrush" : "AccentFillColorDefaultBrush");
     private byte[] _bits = [];
     private int _count;
     private double _done;
@@ -19,13 +20,13 @@ public sealed partial class PiecesBar : Grid
     public PiecesBar()
     {
         Height = 18;
-        CornerRadius = new CornerRadius(3);
+        CornerRadius = new CornerRadius(AppTheme.IsDeepField ? 0 : 3);
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(4) });
         RowDefinitions.Add(new RowDefinition());
         SetRow(_image, 1);
         Children.Add(_progress);
         Children.Add(_image);
-        Background = Ui.Brush("ControlFillColorSecondaryBrush");
+        Background = Ui.Brush(AppTheme.IsFlightDeck ? "SegmentTrackBrush" : "ControlFillColorSecondaryBrush");
         SizeChanged += (_, _) => Draw();
         ActualThemeChanged += (_, _) => Draw();
     }

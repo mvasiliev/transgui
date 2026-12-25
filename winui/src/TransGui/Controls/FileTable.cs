@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Input;
 using TransGui.Core;
+using TransGui.Themes;
 using Windows.System;
 
 namespace TransGui.Controls;
@@ -26,7 +27,7 @@ internal sealed class FileTable
             columns.AddRange(
             [
                 TableColumn.For<FileNode>(2, "Done", 80, n => Fmt.Size(n.Done), align: CellAlign.Right),
-                TableColumn.For<FileNode>(3, "%", 80, n => Fmt.Percent(n.Progress), create: () => new ProgressCell(),
+                TableColumn.For<FileNode>(3, "%", AppTheme.IsCustom ? 140 : 80, n => Fmt.Percent(n.Progress), create: () => new ProgressCell(),
                     update: (e, n) => ((ProgressCell)e).Set(n.Progress, View.RowFontSize)),
                 TableColumn.For<FileNode>(4, "Priority", 100, n => Fmt.Priority(n.Priority), align: CellAlign.Center)
             ]);
