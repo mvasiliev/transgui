@@ -14,6 +14,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <TitleBar x:Name="AppTitle" Title="Transmission Remote GUI">
@@ -82,7 +83,13 @@
             </Border>
         </Grid>
 
-        <Grid x:Name="StatusBar" Grid.Row="4" Padding="8,2,8,4" ColumnSpacing="4">
+        <InfoBar x:Name="MoveBar" Grid.Row="4" Margin="8,8,8,0" IsOpen="False">
+            <InfoBar.Content>
+                <ProgressBar x:Name="MoveProgress" IsIndeterminate="False" Margin="0,0,0,12" />
+            </InfoBar.Content>
+        </InfoBar>
+
+        <Grid x:Name="StatusBar" Grid.Row="5" Padding="8,2,8,4" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition />
                 <ColumnDefinition Width="Auto" />

@@ -193,6 +193,38 @@ public sealed class CoreTests
     }
 
     [TestMethod]
+    public void MovesEndWithTheNewFolderOrAnError()
+    {
+        var store = new TorrentStore();
+        var time = new DateTime(2026, 1, 1);
+        void Apply(params (int Id, string Dir, string Error)[] list) => store.Apply([.. list.Select(t =>
+            Obj($$"""{"id":{{t.Id}},"name":"n","status":6,"errorString":"{{t.Error}}","trackerStats":[],"downloadDir":"{{t.Dir}}"}"""))], 17, false, TimeSpan.FromSeconds(5));
+        Apply((1, "/a", ""), (2, "/a", "old error"), (3, "/b", ""), (4, "/a", ""));
+        var moves = new TorrentMoves();
+        moves.Start(store.Items, "/b/", time);
+        Assert.AreEqual(3, moves.Count);
+        Assert.AreEqual("Moving", store.Find(1)!.StatusText);
+        Assert.IsFalse(store.Find(3)!.IsMoving);
+
+        Apply((1, "/b", ""), (2, "/a", "old error"), (3, "/b", ""));
+        var r = moves.Update(store, time.AddSeconds(1));
+        Assert.AreEqual(1, r.Completed.Single().Id);
+        Assert.IsEmpty(r.Failed);
+        Assert.AreEqual(1, moves.Count);
+        Assert.IsFalse(store.Find(1)!.IsMoving);
+
+        // One long silence is not suspicious, but many answers without a result are.
+        moves.Update(store, time.AddHours(1));
+        Assert.IsFalse(moves.Overdue);
+        for (var i = 1; i <= 30; i++) moves.Update(store, time.AddHours(1).AddSeconds(5 * i));
+        Assert.IsTrue(moves.Overdue);
+
+        Apply((2, "/a", "denied"));
+        Assert.AreEqual("denied", moves.Update(store, time.AddHours(2)).Failed.Single().LocalError);
+        Assert.AreEqual(0, moves.Count);
+    }
+
+    [TestMethod]
     public void TorrentStatesAndErrors()
     {
         var store = new TorrentStore();

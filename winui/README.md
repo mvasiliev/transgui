@@ -28,7 +28,7 @@ In Visual Studio open `TransGui.slnx` and choose the x64 or ARM64 platform.
 | `src/TransGui.Core` | RPC client, polling session, torrent model, settings, localization. No UI. |
 | `src/TransGui` | WinUI 3 application |
 | `tests/TransGui.Core.Tests` | Unit tests, including RPC tests against the mock daemon |
-| `tools/MockDaemon` | In-memory Transmission daemon: `dotnet run --project tools/MockDaemon -- [port] [torrents] [user:password]` |
+| `tools/MockDaemon` | In-memory Transmission daemon: `dotnet run --project tools/MockDaemon -- [port] [torrents] [user:password] [moveSeconds] [block]` |
 | `tools/MakeIcon.ps1` | Draws `src/TransGui/Assets/transgui.ico` |
 
 ## Settings

@@ -46,6 +46,10 @@ public sealed class Torrent
     public IReadOnlyList<string> Labels { get; internal set; } = [];
     /// <summary>Set locally right after a remove request, until the next refresh.</summary>
     public bool IsDeleted { get; set; }
+    /// <summary>Set locally while the daemon moves the data to another folder.</summary>
+    public bool IsMoving { get; internal set; }
+    /// <summary>Error of the torrent itself, without errors that came from a tracker.</summary>
+    public string LocalError { get; internal set; } = "";
 
     public bool IsActive => DownSpeed != 0 || UpSpeed != 0;
     public bool IsStopped => State is TorrentState.Stopped or TorrentState.Done;
@@ -56,7 +60,7 @@ public sealed class Torrent
     /// <summary>Finished torrents sort after the active queue.</summary>
     public int QueueSortKey => (QueuePosition ?? 0) + (Status == TorrentStatus.Finished ? 1_000_000 : 0);
 
-    public string StatusText => Loc.T(Status switch
+    public string StatusText => Loc.T(IsMoving ? "Moving" : Status switch
     {
         TorrentStatus.CheckWait or TorrentStatus.DownloadWait or TorrentStatus.SeedWait => "Waiting",
         TorrentStatus.Check => "Verifying",

@@ -67,6 +67,27 @@ public sealed class RpcTests
     }
 
     [TestMethod]
+    [Timeout(20000)]
+    public async Task MinTimeoutExtendsRunningRequests()
+    {
+        var port = FreePort();
+        using var daemon = new Daemon(port, 1) { MoveTime = TimeSpan.FromSeconds(3), MoveBlocks = true };
+        using var client = new RpcClient(Endpoint(port) with { Timeout = TimeSpan.FromSeconds(1) });
+        async Task MoveAsync()
+        {
+            await client.SendAsync("torrent-set-location", new JsonObject { ["location"] = "/x", ["move"] = true });
+            await Task.Delay(300);
+        }
+        await MoveAsync();
+        Assert.IsTrue((await Assert.ThrowsExactlyAsync<RpcException>(() => client.SendAsync("session-get"))).IsTransport);
+        await Task.Delay(3000);
+        await MoveAsync();
+        var pending = client.SendAsync("session-get");
+        client.MinTimeout = TimeSpan.FromMinutes(1);
+        await pending;
+    }
+
+    [TestMethod]
     public async Task FollowsWebRedirect()
     {
         var port = FreePort();

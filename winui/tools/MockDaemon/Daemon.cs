@@ -16,6 +16,11 @@ public sealed class Daemon : IDisposable
     private readonly Random _random = new(42);
     private int _nextId = 1;
 
+    /// <summary>Duration of a data move. A target containing "denied" fails afterwards, "reject" at once.</summary>
+    public TimeSpan MoveTime { get; set; }
+    /// <summary>Whether no request is answered during a move, like a real daemon that copies between disks.</summary>
+    public bool MoveBlocks { get; set; }
+
     public Action<string>? Log { get; set; }
     public List<(string Method, JsonObject Args)> Requests { get; } = [];
     public JsonObject Session { get; }
@@ -241,7 +246,11 @@ public sealed class Daemon : IDisposable
                         t["status"] = method == "torrent-stop" ? 0 : method == "torrent-verify" ? 2 : View(t)["leftUntilDone"]!.GetValue<long>() == 0 ? 6 : 4;
                 return [];
             case "torrent-set-location":
-                foreach (var t in Select(args)) t["downloadDir"] = args["location"]!.DeepClone();
+                var moved = Select(args);
+                var target = args["location"]!.GetValue<string>();
+                if (target.Contains("reject")) throw new InvalidOperationException("new location path is not absolute");
+                if (MoveTime == TimeSpan.Zero) FinishMove(moved, target);
+                else _ = MoveAsync(moved, target);
                 return [];
             case "torrent-rename-path":
                 Rename(Select(args)[0], args["path"]!.GetValue<string>(), args["name"]!.GetValue<string>());
@@ -251,6 +260,26 @@ public sealed class Daemon : IDisposable
                 return [];
             case "queue-move-top" or "queue-move-up" or "queue-move-down" or "queue-move-bottom": return [];
             default: throw new InvalidOperationException("no such method");
+        }
+    }
+
+    private async Task MoveAsync(List<JsonObject> torrents, string target)
+    {
+        // Lets the answer to the request out first.
+        await Task.Delay(MoveBlocks ? TimeSpan.FromMilliseconds(100) : MoveTime);
+        lock (_lock)
+        {
+            if (MoveBlocks) Thread.Sleep(MoveTime);
+            FinishMove(torrents, target);
+        }
+    }
+
+    private static void FinishMove(List<JsonObject> torrents, string target)
+    {
+        foreach (var t in torrents)
+        {
+            if (target.Contains("denied")) (t["errorString"], t["status"]) = ($"Couldn't move to '{target}': Permission denied (13)", 0);
+            else t["downloadDir"] = target;
         }
     }
 

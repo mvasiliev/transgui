@@ -96,6 +96,8 @@ public sealed class TorrentStore
 
         var trackers = o.Objects("trackerStats");
         t.Error = GetError(o, trackers, status);
+        var local = o.Str("errorString");
+        t.LocalError = trackers.Any(s => s.Str("lastAnnounceResult") == local) ? "" : local;
         if (t.Error.Length > 0)
         {
             if (o.Str("errorString").Length > 0) state = TorrentState.Error;

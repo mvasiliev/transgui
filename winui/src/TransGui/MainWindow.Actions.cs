@@ -306,15 +306,19 @@ public sealed partial class MainWindow
     private async Task MoveTorrentsAsync()
     {
         var ids = SelectedIds();
+        var torrents = SelectedTorrents.ToList();
         var history = new FolderHistory(_ini, _connectionName);
-        var current = SelectedTorrents[0].Path is { Length: > 0 } p ? p : history.Last("LastMoveDir");
+        var current = torrents[0].Path is { Length: > 0 } p ? p : history.Last("LastMoveDir");
         var d = new MoveTorrentDialog(history, _pathMap, current);
         if (!await d.ConfirmAsync()) return;
+        // Shown before the request, because the daemon may answer only after it has moved the data.
+        if (d.MoveData) StartMoves(torrents, d.Folder);
         if (await RequestAsync("torrent-set-location", new JsonObject { ["ids"] = ids, ["location"] = d.Folder, ["move"] = d.MoveData },
-                TimeSpan.FromMinutes(5)) is null) return;
+                TimeSpan.FromMinutes(5), failed: () => CancelMoves(torrents)) is null) return;
         history.Touch(d.Folder);
         history.Save("LastMoveDir", d.Folder);
         _session?.RequestFullInfo = true;
+        _session?.Refresh();
     }
 
     private async Task SetLabelsAsync()

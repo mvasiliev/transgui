@@ -33,6 +33,7 @@ public sealed partial class MainWindow : ISessionSink
         ConnectionButtons.Children.Add(Ui.Button("Retry", () => ConnectTo(_connectionName, true)));
         ConnectionButtons.Children.Add(Ui.Button("Manage connections...", () => Run(() => ManageConnectionsAsync(false))));
         ConnectionButtons.Children.Add(Ui.Button("Cancel", UserDisconnect));
+        InitMoves();
         _busyTimer = DispatcherQueue.CreateTimer();
         _busyTimer.Interval = TimeSpan.FromMilliseconds(500);
         _busyTimer.Tick += (_, _) =>
@@ -131,7 +132,8 @@ public sealed partial class MainWindow : ISessionSink
     }
 
     /// <summary>Sends a request for a user command. Returns null when it could not be done.</summary>
-    private async Task<RpcObject?> RequestAsync(string method, JsonObject? args = null, TimeSpan? timeout = null, bool refresh = true)
+    /// <param name="failed">Called before the error is shown, e.g. to close a dialog that would block the message.</param>
+    private async Task<RpcObject?> RequestAsync(string method, JsonObject? args = null, TimeSpan? timeout = null, bool refresh = true, Action? failed = null)
     {
         if (_session is not { Connected: true } s) return null;
         try
@@ -142,6 +144,7 @@ public sealed partial class MainWindow : ISessionSink
         }
         catch (RpcException e) when (s == _session)
         {
+            failed?.Invoke();
             await Message.ShowAsync(e.Message, Loc.T("Error"));
             return null;
         }

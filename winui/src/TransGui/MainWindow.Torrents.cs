@@ -48,7 +48,7 @@ public sealed partial class MainWindow
         [
             TableColumn.For<Torrent>(0, "Name", 300, t => t.Name, create: () => new IconCell(), update: (e, t) =>
             {
-                var (glyph, brush) = StateIcon(t.State);
+                var (glyph, brush) = t.IsMoving ? ("\uE8DE", "AccentTextFillColorPrimaryBrush") : StateIcon(t.State);
                 ((IconCell)e).Set(glyph, brush, t.Name, Torrents.RowFontSize, t.IsDeleted);
             }),
             C(1, "Size", 80, t => Fmt.Size(t.Size ?? t.SizeWhenDone, 0, "?"), t => t.Size ?? t.SizeWhenDone, CellAlign.Right),
@@ -146,6 +146,7 @@ public sealed partial class MainWindow
     private void ApplyTorrents(IReadOnlyList<RpcObject> list)
     {
         var finished = _store.Apply(list, RpcVersion, _ini.ReadBool("Interface", "CalcAvg", true), _session!.RefreshInterval);
+        UpdateMoves();
         if (_store.NeedsFullInfo)
         {
             _session.RequestFullInfo = true;
@@ -162,6 +163,7 @@ public sealed partial class MainWindow
     private void ClearTorrents()
     {
         _store.Clear();
+        ClearMoves();
         Torrents.SetRows([]);
         UpdateFilters();
         UpdateDetailsRequest();

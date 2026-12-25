@@ -48,6 +48,7 @@ public sealed partial class RpcClient : IDisposable
     private volatile string? _sessionId;
     private int _active;
     private long _activeSince;
+    private long _minTimeout;
 
     public RpcEndpoint Endpoint { get; }
 
@@ -111,6 +112,13 @@ public sealed partial class RpcClient : IDisposable
     public TimeSpan PendingFor =>
         Volatile.Read(ref _active) == 0 ? TimeSpan.Zero : TimeSpan.FromMilliseconds(Environment.TickCount64 - Volatile.Read(ref _activeSince));
 
+    /// <summary>Lower bound for all timeouts, also of requests that are already running.</summary>
+    public TimeSpan MinTimeout
+    {
+        get => TimeSpan.FromTicks(Volatile.Read(ref _minTimeout));
+        set => Volatile.Write(ref _minTimeout, value.Ticks);
+    }
+
     public async Task<JsonElement> SendAsync(string method, JsonObject? arguments = null,
         TimeSpan? timeout = null, CancellationToken ct = default)
     {
@@ -132,7 +140,14 @@ public sealed partial class RpcClient : IDisposable
     private async Task<JsonElement> SendCoreAsync(byte[] body, TimeSpan timeout, CancellationToken ct)
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(timeout);
+        var started = Environment.TickCount64;
+        await using var timer = new Timer(_ =>
+        {
+            if (TimeSpan.FromMilliseconds(Environment.TickCount64 - started) < MinTimeout) return;
+            // The request may complete at the same moment.
+            try { cts.Cancel(); }
+            catch (ObjectDisposedException) { }
+        }, null, timeout, TimeSpan.FromSeconds(1));
         try
         {
             var redirected = false;
