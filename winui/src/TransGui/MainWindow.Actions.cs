@@ -6,6 +6,7 @@ using TransGui.Controls;
 using TransGui.Core;
 using TransGui.Dialogs;
 using TransGui.Services;
+using TransGui.Themes;
 using Windows.System;
 
 namespace TransGui;
@@ -185,6 +186,7 @@ public sealed partial class MainWindow
         help.Items.Add(new MenuFlyoutSeparator());
         help.Items.Add(Action("About").MenuItem());
         MainMenu.Items.Add(help);
+        AppTheme.ApplyMenu(MainMenu);
 
         var user = _ini.ReadString("UserMenu", "Caption1").Length > 0 ? "UserMenu " : "";
         Fill(_torrentMenu.Items, $"OpenFile OpenContainingFolder {user}| StartTorrent ForceStartTorrent StopTorrent | RemoveTorrent RemoveTorrentAndData | " +
@@ -245,13 +247,21 @@ public sealed partial class MainWindow
             if (_connectionName.Length > 0) ConnectTo(_connectionName);
             else Run(() => ManageConnectionsAsync(Connection.Names(_ini).Count == 0));
         };
+        AppTheme.ApplyTool(connect);
         Tools.Children.Add(connect);
         foreach (var id in "| AddTorrent AddLink | StartTorrent StopTorrent RemoveTorrent | QMoveUp QMoveDown | AltSpeed | DaemonOptions Options".Split(' '))
             Tools.Children.Add(id == "|"
                 ? new Border { Width = 1, Margin = new Thickness(6, 6, 6, 6), Background = Ui.Brush("DividerStrokeColorDefaultBrush") }
-                : Action(id).ToolbarButton());
+                : Tool(id));
         Search.PlaceholderText = Loc.T("Search") + " (Alt+S)";
         Search.TextChanged += (_, _) => ApplyFilter();
+    }
+
+    private Control Tool(string id)
+    {
+        var b = Action(id).ToolbarButton();
+        AppTheme.ApplyTool(b, id switch { "StartTorrent" => "SystemFillColorSuccessBrush", "RemoveTorrent" => "SystemFillColorCriticalBrush", _ => null });
+        return b;
     }
 
     private async Task SetupColumnsAsync()

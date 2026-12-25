@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="TransGui.Themes.OrbitBackdrop"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsHitTestVisible="False" IsTabStop="False" AutomationProperties.AccessibilityView="Raw">
+    <Grid Background="#11172B">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition Height="8" />
+        </Grid.RowDefinitions>
+        <Canvas x:Name="Stars" />
+        <!-- Drawn for a header of about 114 pixels; the planet continues below it. -->
+        <Canvas x:Name="Orbit" Width="1040" HorizontalAlignment="Right">
+            <Ellipse Canvas.Left="749" Canvas.Top="13" Width="22" Height="22" Fill="#E9EDF2" />
+            <Ellipse Canvas.Left="753" Canvas.Top="11" Width="22" Height="22" Fill="#7311172B" />
+            <Canvas>
+                <Canvas.RenderTransform><TranslateTransform x:Name="PlanetShift" /></Canvas.RenderTransform>
+                <Ellipse Canvas.Left="75" Canvas.Top="45" Width="1030" Height="1030" Fill="#59FFC89A" />
+                <Ellipse Canvas.Left="80" Canvas.Top="50" Width="1020" Height="1020">
+                    <Ellipse.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,0.25">
+                            <GradientStop Offset="0" Color="#F4A261" />
+                            <GradientStop Offset="1" Color="#A83D28" />
+                        </LinearGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Canvas Opacity="0.55">
+                    <Ellipse Canvas.Left="430" Canvas.Top="74" Width="120" Height="12" Fill="#8D2F20" />
+                    <Ellipse Canvas.Left="616" Canvas.Top="66" Width="88" Height="8" Fill="#8D2F20" />
+                    <Ellipse Canvas.Left="520" Canvas.Top="90" Width="180" Height="16" Fill="#8D2F20" />
+                    <Ellipse Canvas.Left="710" Canvas.Top="98" Width="100" Height="12" Fill="#8D2F20" />
+                    <Ellipse Canvas.Left="345" Canvas.Top="102" Width="80" Height="8" Fill="#8D2F20" />
+                </Canvas>
+            </Canvas>
+            <Canvas x:Name="Satellite">
+                <Path Stroke="#E8EDF2" StrokeThickness="2" Data="M410,26 H422 M452,26 H464 M422,20 H452 V32 H422 Z" />
+                <Rectangle Canvas.Left="390" Canvas.Top="18" Width="20" Height="16" Fill="#3F7FD0" />
+                <Rectangle Canvas.Left="464" Canvas.Top="18" Width="20" Height="16" Fill="#3F7FD0" />
+            </Canvas>
+        </Canvas>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border Background="#D8402F" />
+            <Border Grid.Column="1" Background="#F08A24" />
+            <Border Grid.Column="2" Background="#F2C230" />
+            <Border Grid.Column="3" Background="#2B6CB8" />
+        </Grid>
+    </Grid>
+</UserControl>

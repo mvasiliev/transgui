@@ -7,9 +7,24 @@ namespace TransGui.Controls;
 /// <summary>Lays out the cells of one table row and updates them in place.</summary>
 public sealed partial class TableRow : Panel
 {
+    // The indent equals the left padding of the list items.
+    private const double StripeIndent = 12, StripeWidth = 8000;
     private readonly List<(TableColumn Column, FrameworkElement Cell)> _cells = [];
     private TableView? _table;
     private int _version = -1;
+    private Border? _stripe;
+
+    /// <summary>
+    /// Shades every second row in the optional themes. The stripe is part of the row, because the
+    /// list item does not draw its own background.
+    /// </summary>
+    public void SetStripe(bool on)
+    {
+        if (!on && _stripe is null) return;
+        _stripe ??= new Border { Background = Ui.Brush("SubtleFillColorSecondaryBrush"), IsHitTestVisible = false };
+        if (!Children.Contains(_stripe)) Children.Insert(0, _stripe);
+        _stripe.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     public void Bind(TableView table, object item)
     {
@@ -45,6 +60,7 @@ public sealed partial class TableRow : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         if (_table is null) return new Size(0, 0);
+        _stripe?.Measure(new Size(StripeWidth, _table.RowHeight));
         double width = 0;
         foreach (var (column, cell) in _cells)
         {
@@ -56,6 +72,8 @@ public sealed partial class TableRow : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        // Starts at the edge of the list and is cut off by it on the other side.
+        _stripe?.Arrange(new Rect(-StripeIndent, 0, StripeWidth, finalSize.Height));
         double x = 0;
         foreach (var (column, cell) in _cells)
         {

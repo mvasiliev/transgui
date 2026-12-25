@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using TransGui.Services;
+using TransGui.Themes;
 
 namespace TransGui;
 
@@ -10,6 +11,7 @@ public partial class App : Application
     public App(string[] args)
     {
         _args = args;
+        AppTheme.Choose(this);
         InitializeComponent();
         UnhandledException += (_, e) => AppEnvironment.LogError(e.Exception);
     }
@@ -20,6 +22,7 @@ public partial class App : Application
     {
         try
         {
+            AppTheme.LoadResources(this);
             Window = new MainWindow();
             Window.Start(_args);
         }

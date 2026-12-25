@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using TransGui.Controls;
 using TransGui.Core;
 using TransGui.Services;
+using TransGui.Themes;
 
 namespace TransGui.Dialogs;
 
@@ -39,6 +40,11 @@ internal sealed partial class OptionsDialog : AppDialog
         var rtl = Ui.Check("Right->Left", oldRtl);
         var font = Ui.Number(ini.ReadInt(s, "Scaling", 100), 70, 250, 5);
 
+        var theme = new ComboBox { MinWidth = 200 };
+        foreach (var (_, caption) in AppTheme.All) theme.Items.Add(Loc.T(caption));
+        var oldTheme = AppTheme.IndexOf(ini.ReadString(s, AppTheme.SettingKey));
+        theme.SelectedIndex = oldTheme;
+
         var trayAlways = Ui.Check("Tray icon always visible", ini.ReadBool(s, "TrayIconAlways", true));
         var trayMin = Ui.Check("Minimize to tray", ini.ReadBool(s, "TrayMinimize", true));
         var trayClose = Ui.Check("Close to tray", ini.ReadBool(s, "TrayClose"));
@@ -56,7 +62,8 @@ internal sealed partial class OptionsDialog : AppDialog
                 Ui.Heading("Data display"),
                 Ui.Form(("Data refresh interval:", Ui.Row(refresh, Ui.Label("seconds"))),
                     ("Data refresh interval when minimized:", Ui.Row(refreshMin, Ui.Label("seconds"))),
-                    ("Font size:", Ui.Row(font, Ui.Raw("%")))),
+                    ("Font size:", Ui.Row(font, Ui.Raw("%"))),
+                    ("Theme:", theme)),
                 average)),
             ("Advanced", Ui.Column(
                 Ui.Form(("Language:", language), (null, rtl)),
@@ -90,6 +97,7 @@ internal sealed partial class OptionsDialog : AppDialog
             ini.Write(s, "TranslationFile", files[language.SelectedIndex]);
             ini.Write(s, "IgnoreRightLeft", rtl.On() ? 2 : 0);
             ini.Write(s, "Scaling", font.Int());
+            ini.Write(s, AppTheme.SettingKey, AppTheme.All[Math.Max(0, theme.SelectedIndex)].Value);
             ini.Write(s, "TrayIconAlways", trayAlways.On());
             ini.Write(s, "TrayMinimize", trayMin.On());
             ini.Write(s, "TrayClose", trayClose.On());
@@ -97,7 +105,7 @@ internal sealed partial class OptionsDialog : AppDialog
             ini.Write(s, "CheckNewVersion", check.On());
             ini.Write(s, "CheckNewVersionDays", days.Int());
             ini.Save();
-            RestartNeeded = files[language.SelectedIndex] != oldFile || rtl.On() != oldRtl;
+            RestartNeeded = files[language.SelectedIndex] != oldFile || rtl.On() != oldRtl || theme.SelectedIndex != oldTheme;
             return true;
         });
     }

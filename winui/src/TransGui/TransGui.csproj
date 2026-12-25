@@ -31,6 +31,7 @@
   <!-- Resources shared with the original application. -->
   <ItemGroup>
     <Content Include="Assets\transgui.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Fonts\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\flags.zip" Link="Assets\flags.zip" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\lang\transgui.*" Exclude="..\..\..\lang\transgui.template" LinkBase="lang" CopyToOutputDirectory="PreserveNewest" />

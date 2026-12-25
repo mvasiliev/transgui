@@ -54,7 +54,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition x:Name="InfoRow" Height="280" />
                 </Grid.RowDefinitions>
-                <Border CornerRadius="6" BorderThickness="1"
+                <Border x:Name="TorrentsPane" CornerRadius="6" BorderThickness="1"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource LayerFillColorDefaultBrush}">
                     <controls:TableView x:Name="Torrents" />
                 </Border>

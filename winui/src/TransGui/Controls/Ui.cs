@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using TransGui.Core;
+using TransGui.Themes;
 
 namespace TransGui.Controls;
 
@@ -14,7 +15,12 @@ internal static class Ui
 
     public static TextBlock Raw(string text) => new() { Text = text, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
 
-    public static TextBlock Heading(string text) => new() { Text = Loc.T(text), Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], Margin = new Thickness(0, 8, 0, 0) };
+    public static TextBlock Heading(string text)
+    {
+        var t = new TextBlock { Text = Loc.T(text), Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"], Margin = new Thickness(0, 8, 0, 0) };
+        AppTheme.ApplyHeading(t);
+        return t;
+    }
 
     public static CheckBox Check(string text, bool value, Action? changed = null)
     {

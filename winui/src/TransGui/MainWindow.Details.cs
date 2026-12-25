@@ -9,6 +9,7 @@ using TransGui.Controls;
 using TransGui.Core;
 using TransGui.Dialogs;
 using TransGui.Services;
+using TransGui.Themes;
 
 namespace TransGui;
 
@@ -92,6 +93,7 @@ public sealed partial class MainWindow
             InfoHost.Children.Add(pages[i]);
             InfoTabs.Items.Add(new SelectorBarItem { Text = Loc.T(titles[i]) });
         }
+        AppTheme.ApplyTabs(InfoPane, InfoTabs, DetailsBusy);
         InfoTabs.SelectionChanged += (_, _) =>
         {
             var index = InfoTabs.Items.IndexOf(InfoTabs.SelectedItem);
@@ -176,7 +178,7 @@ public sealed partial class MainWindow
                 "Down limit", "Up limit", "Seeds", "Peers", "Max peers", "Tracker", "Tracker update on", "Last active"),
             Ui.Heading("Torrent"),
             Section(2, "Name", "Created on", "Total size", "Pieces", "Hash", "Comment", "Added on", "Completed on", "Labels", "Magnet Link"));
-        page.Padding = new Thickness(14, 6, 14, 12);
+        page.Padding = new Thickness(14, AppTheme.IsFlightDeck ? 14 : 6, 14, 12);
         return new ScrollViewer { Content = page };
     }
 

@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using TransGui.Core;
+using TransGui.Themes;
 using Windows.Foundation;
 using Windows.System;
 
@@ -29,6 +30,7 @@ public sealed partial class TableView : UserControl
     public TableView()
     {
         InitializeComponent();
+        if (AppTheme.IsCustom) HeaderHost.Background = Ui.Brush("HeaderBackgroundBrush");
         List.ItemsSource = _items;
         List.ContainerContentChanging += OnContainerContentChanging;
         List.SelectionChanged += (_, _) => { if (!_syncing) SelectionChanged?.Invoke(); };
@@ -199,6 +201,7 @@ public sealed partial class TableView : UserControl
     {
         if (container.ContentTemplateRoot is not TableRow row) return;
         row.Bind(this, item);
+        if (AppTheme.IsCustom) row.SetStripe(index % 2 == 1);
         container.Background = index % 2 == 1 ? Ui.Brush("SubtleFillColorSecondaryBrush") : null;
         if (Columns.Count > 0) AutomationProperties.SetName(container, Columns.MinBy(c => c.Id)!.Text(item));
     }
@@ -299,10 +302,12 @@ public sealed partial class TableView : UserControl
             TextTrimming = TextTrimming.CharacterEllipsis, Foreground = Ui.Brush("TextFillColorSecondaryBrush"),
             TextAlignment = column.Align switch { CellAlign.Right => TextAlignment.Right, CellAlign.Center => TextAlignment.Center, _ => TextAlignment.Left }
         };
+        AppTheme.ApplyColumnTitle(text);
         cell.Children.Add(text);
         if (column.Id == SortColumn)
         {
             var mark = new FontIcon { Glyph = SortDescending ? "\uE70D" : "\uE70E", FontSize = 8, Margin = new Thickness(0, 0, 8, 0) };
+            if (AppTheme.IsCustom) mark.Foreground = text.Foreground;
             Grid.SetColumn(mark, 1);
             cell.Children.Add(mark);
         }
