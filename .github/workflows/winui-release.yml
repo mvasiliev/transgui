@@ -3,8 +3,14 @@ name: WinUI Release
 # Builds the Windows 11 application in winui/. A tag such as winui-v1.0.0 also publishes a GitHub release;
 # other runs only keep the files as workflow artifacts.
 on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'winui/**'
+      - 'lang/**'
+      - '.github/workflows/winui-release.yml'
   push:
-    branches: [master, winui-init]
+    branches: [master]
     paths:
       - 'winui/**'
       - 'lang/**'
