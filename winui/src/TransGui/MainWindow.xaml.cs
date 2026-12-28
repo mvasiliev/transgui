@@ -119,8 +119,9 @@ public sealed partial class MainWindow : Window
 
     public void EnsureVisible()
     {
-        if (_hidden || !AppWindow.IsVisible) SetHidden(false);
+        // Restored while it still counts as hidden: showing a minimized window would send it to the tray again.
         if (_presenter.State == OverlappedPresenterState.Minimized) _presenter.Restore();
+        if (_hidden || !AppWindow.IsVisible) SetHidden(false);
         Activate();
         TrayIcon.SetForegroundWindow(Win32Interop.GetWindowFromWindowId(AppWindow.Id));
     }
@@ -158,9 +159,9 @@ public sealed partial class MainWindow : Window
             case OverlappedPresenterState.Minimized:
                 if (!_hidden && _ini.ReadBool("Interface", "TrayMinimize", true))
                 {
-                    // Restored first, so that the window does not come back minimized.
                     _hidden = true;
-                    DispatcherQueue.TryEnqueue(() => SetHidden(true));
+                    // The tray icon may have been clicked before this runs.
+                    DispatcherQueue.TryEnqueue(() => { if (_hidden) SetHidden(true); });
                 }
                 else UpdateRefreshInterval();
                 break;
