@@ -52,7 +52,7 @@ internal static partial class AppEnvironment
         if (!string.IsNullOrEmpty(home))
         {
             HomeDir = Path.GetFullPath(home);
-            iniFile = Path.Combine(HomeDir, "transgui.ini");
+            iniFile = Path.Combine(HomeDir, SettingsFolder.FileName);
         }
         else if (File.Exists(portable))
         {
@@ -61,19 +61,10 @@ internal static partial class AppEnvironment
         }
         else
         {
-            var unpackaged = Path.Combine(localData, "TransGuiWinUI");
             // Windows redirects what a packaged application writes to AppData, so it uses its own data folder.
-            HomeDir = IsPackaged ? Windows.Storage.ApplicationData.Current.LocalFolder.Path : unpackaged;
-            iniFile = Path.Combine(HomeDir, "transgui.ini");
-            // Take over the connections and preferences of an earlier installation once.
-            var original = Path.Combine(localData, "transgui", "transgui.ini");
-            if (IsPackaged && File.Exists(Path.Combine(unpackaged, "transgui.ini")))
-                original = Path.Combine(unpackaged, "transgui.ini");
-            if (!File.Exists(iniFile) && File.Exists(original))
-            {
-                Directory.CreateDirectory(HomeDir);
-                File.Copy(original, iniFile);
-            }
+            var package = IsPackaged ? Windows.Storage.ApplicationData.Current.LocalFolder.Path : null;
+            HomeDir = SettingsFolder.Prepare(localData, package, SingleInstance.IsAnyRunning());
+            iniFile = Path.Combine(HomeDir, SettingsFolder.FileName);
         }
         Directory.CreateDirectory(HomeDir);
         Ini = new IniFile(iniFile);

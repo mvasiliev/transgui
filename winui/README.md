@@ -69,7 +69,8 @@ The first match decides where `transgui.ini` is stored:
 
 1. `--home=<dir>`
 2. `TransGui.ini` next to the executable (portable mode)
-3. `%LOCALAPPDATA%\TransGuiWinUI`. On first start the settings of the original application are copied here.
+3. `%LOCALAPPDATA%\Torrhelm`. On first start the folder of version 1.1.0 and earlier, `%LOCALAPPDATA%\TransGuiWinUI`, is
+   renamed to this one. Without it, the settings of the original application are copied here.
 
 The Microsoft Store package uses its own data folder instead of the third one. On first start it copies the settings of the
 first installation it finds: this application, then the original one. Uninstalling the package deletes them.

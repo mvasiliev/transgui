@@ -12,7 +12,7 @@ or crash reporting, and its developer receives no data from it.
 - An error log, if an error occurs. It is never sent anywhere.
 
 The Microsoft Store version keeps these files in its own data folder, and Windows deletes them when you uninstall it.
-Other versions keep them in `%LOCALAPPDATA%\TransGuiWinUI`, where you can delete them yourself. On its first start
+Other versions keep them in `%LOCALAPPDATA%\Torrhelm`, where you can delete them yourself. On its first start
 Torrhelm copies existing settings of Transmission Remote GUI, if it finds any.
 
 ## What Torrhelm sends, and to whom

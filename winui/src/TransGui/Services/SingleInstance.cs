@@ -12,10 +12,19 @@ internal sealed partial class SingleInstance : IDisposable
     private readonly string _name;
     private readonly Mutex _mutex;
     // The installer looks for this name to find out whether the application is running. A packaged copy does not concern it.
-    private readonly Mutex? _running = AppEnvironment.IsPackaged ? null : new(false, "TransGuiWinUI");
+    private const string RunningName = "TransGuiWinUI";
+    private readonly Mutex? _running = AppEnvironment.IsPackaged ? null : new(false, RunningName);
     private readonly CancellationTokenSource _cts = new();
 
     public bool IsFirst { get; }
+
+    /// <summary>True if this or an earlier version is running from outside a package.</summary>
+    public static bool IsAnyRunning()
+    {
+        if (!Mutex.TryOpenExisting(RunningName, out var mutex)) return false;
+        mutex.Dispose();
+        return true;
+    }
 
     public SingleInstance(string homeDir)
     {
