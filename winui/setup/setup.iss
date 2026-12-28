@@ -8,7 +8,9 @@
 #define SourceDir "..\artifacts\win-" + Arch
 #define AppVersion GetVersionNumbersString(SourceDir + "\TransGui.exe")
 #define AppVersion Copy(AppVersion, 1, RPos(".", AppVersion) - 1)
-#define AppName "Transmission Remote GUI (WinUI)"
+#define AppName "Torrhelm"
+; Shortcuts had this name up to version 1.1.0.
+#define OldAppName "Transmission Remote GUI (WinUI)"
 #define AppURL "https://github.com/mvasiliev/transgui"
 
 [Setup]
@@ -68,6 +70,10 @@ Name: "uk"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+Type: files; Name: "{autoprograms}\{#OldAppName}.lnk"
+Type: files; Name: "{autodesktop}\{#OldAppName}.lnk"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "*.pdb,*.ini"; Flags: ignoreversion recursesubdirs createallsubdirs

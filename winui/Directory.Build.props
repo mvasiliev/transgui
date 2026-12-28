@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <!-- VERSION.txt is also what the update check of older versions downloads. -->
     <VersionPrefix>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION.txt').Trim())</VersionPrefix>
-    <Product>Transmission Remote GUI</Product>
+    <Product>Torrhelm</Product>
     <Copyright>Licensed under the GNU GPL v2 or later</Copyright>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>

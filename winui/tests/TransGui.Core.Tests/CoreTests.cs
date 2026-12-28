@@ -29,6 +29,66 @@ public sealed class CoreTests
     [TestCleanup]
     public void Cleanup() { Loc.Reset(); Directory.Delete(_dir, true); }
 
+    private string Settings(string folder, string? content = null)
+    {
+        var file = Path.Combine(_dir, folder, SettingsFolder.FileName);
+        if (content is null) return File.Exists(file) ? File.ReadAllText(file) : "";
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.WriteAllText(file, content);
+        return content;
+    }
+
+    [TestMethod]
+    public void SettingsFolderIsRenamed()
+    {
+        Settings("transgui", "original");
+        Settings("TransGuiWinUI", "old");
+        File.WriteAllText(Path.Combine(_dir, "TransGuiWinUI", "GeoIP.dat"), "geo");
+        Assert.AreEqual(Path.Combine(_dir, "Torrhelm"), SettingsFolder.Prepare(_dir, null, false));
+        Assert.AreEqual("old", Settings("Torrhelm"));
+        Assert.IsTrue(File.Exists(Path.Combine(_dir, "Torrhelm", "GeoIP.dat")));
+        Assert.IsFalse(Directory.Exists(Path.Combine(_dir, "TransGuiWinUI")));
+    }
+
+    [TestMethod]
+    public void SettingsFolderInUseIsCopied()
+    {
+        Settings("TransGuiWinUI", "old");
+        SettingsFolder.Prepare(_dir, null, true);
+        Assert.AreEqual("old", Settings("Torrhelm"));
+        Assert.AreEqual("old", Settings("TransGuiWinUI"));
+    }
+
+    [TestMethod]
+    public void SettingsFolderKeepsCurrentSettings()
+    {
+        Settings("Torrhelm", "current");
+        Settings("TransGuiWinUI", "old");
+        SettingsFolder.Prepare(_dir, null, false);
+        Assert.AreEqual("current", Settings("Torrhelm"));
+        Assert.AreEqual("old", Settings("TransGuiWinUI"));
+    }
+
+    [TestMethod]
+    [DataRow("transgui")]
+    [DataRow("TransGuiWinUI")]
+    [DataRow("Torrhelm")]
+    public void PackageCopiesSettings(string source)
+    {
+        Settings(source, source);
+        var package = Path.Combine(_dir, "Package");
+        Assert.AreEqual(package, SettingsFolder.Prepare(_dir, package, false));
+        Assert.AreEqual(source, Settings("Package"));
+        Assert.AreEqual(source, Settings(source));
+    }
+
+    [TestMethod]
+    public void SettingsFolderWithoutEarlierSettings()
+    {
+        Assert.AreEqual(Path.Combine(_dir, "Torrhelm"), SettingsFolder.Prepare(_dir, null, false));
+        Assert.AreEqual(0, Directory.GetFileSystemEntries(_dir).Length);
+    }
+
     private static RpcObject Obj(string json) => new(JsonDocument.Parse(json).RootElement.Clone());
 
     [TestMethod]

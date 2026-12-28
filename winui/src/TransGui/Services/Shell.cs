@@ -52,6 +52,10 @@ internal static class Shell
         return (await picker.PickSaveFileAsync())?.Path;
     }
 
+    /// <summary>Opens the Windows settings page where the user chooses what this package handles.</summary>
+    public static void OpenDefaultApps() => Execute("ms-settings:defaultapps?registeredAUMID=" +
+        Uri.EscapeDataString(Windows.ApplicationModel.AppInfo.Current.AppUserModelId), "");
+
     private static string Command => $"\"{Environment.ProcessPath}\" \"%1\"";
 
     private static bool Has(string key, string command)

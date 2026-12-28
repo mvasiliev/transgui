@@ -179,7 +179,8 @@ public sealed partial class MainWindow
             "RemoveTorrent RemoveTorrentAndData | Priority Queue ReannounceTorrent VerifyTorrent MoveTorrent SetLabels Rename CopyMagnet TorrentProps | Export Import | Exit"));
         MainMenu.Items.Add(TopMenu("View", "SelectAll SetupColumns | FolderGrouping LabelGrouping TrackerGrouping | FilterPane InfoPane ToolbarShow BigToolbar MenuShow StatusBar StatusBarSizes"));
         MainMenu.Items.Add(TopMenu("Tools", "DaemonOptions Options | AltSpeed UpdateBlocklist UpdateGeoIP"));
-        var help = TopMenu("Help", "CheckNewVersion");
+        // Microsoft Store updates the packaged application.
+        var help = TopMenu("Help", AppEnvironment.IsPackaged ? "" : "CheckNewVersion");
         var site = new MenuFlyoutItem { Text = Loc.T("Visit home page") };
         site.Click += (_, _) => Run(() => { Shell.OpenUrl(HomePage); return Task.CompletedTask; });
         help.Items.Add(site);

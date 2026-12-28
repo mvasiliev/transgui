@@ -206,7 +206,7 @@ internal sealed partial class AboutDialog : AppDialog
         SetBody(Ui.Column(
             new TextBlock { Text = AppEnvironment.AppName, Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"] },
             Ui.Raw(Loc.F("Version %s", AppEnvironment.Version) + " · WinUI 3 · .NET " + Environment.Version.ToString(2)),
-            Ui.Raw("Based on Transmission Remote GUI\nCopyright (c) 2008-2019 by Yury Sidorov and Transmission Remote GUI working group"),
+            Ui.Raw("An unofficial fork of Transmission Remote GUI, not affiliated with it or with the Transmission project.\nCopyright (c) 2008-2019 by Yury Sidorov and Transmission Remote GUI working group"),
             Ui.Raw("This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version. It comes with ABSOLUTELY NO WARRANTY."),
             home));
     }

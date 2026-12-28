@@ -49,12 +49,18 @@ internal sealed partial class OptionsDialog : AppDialog
         var trayMin = Ui.Check("Minimize to tray", ini.ReadBool(s, "TrayMinimize", true));
         var trayClose = Ui.Check("Close to tray", ini.ReadBool(s, "TrayClose"));
         var notify = Ui.Check("Show notifications in tray icon", ini.ReadBool(s, "TrayNotify", true));
-        var torrents = Ui.Check("", Shell.HandlesTorrents);
+        // The package manifest declares the file and link types, and Microsoft Store installs updates.
+        var packaged = AppEnvironment.IsPackaged;
+        var torrents = Ui.Check("", !packaged && Shell.HandlesTorrents);
         torrents.Content = Loc.F("Handle .torrent files by %s", AppEnvironment.AppName);
-        var magnets = Ui.Check("", Shell.HandlesMagnets);
+        var magnets = Ui.Check("", !packaged && Shell.HandlesMagnets);
         magnets.Content = Loc.F("Handle magnet links by %s", AppEnvironment.AppName);
         var check = Ui.Check("Check for new version every:", ini.ReadBool(s, "CheckNewVersion"));
         var days = Ui.Number(ini.ReadInt(s, "CheckNewVersionDays", 5), 1, 999);
+
+        UIElement[] integration = packaged
+            ? [Ui.Button("Choose the default application for .torrent files and magnet links...", Shell.OpenDefaultApps)]
+            : [torrents, magnets, Ui.Row(check, days, Ui.Label("days"))];
 
         SetBody(Ui.Tabs(
             ("General", Ui.Column(
@@ -68,8 +74,7 @@ internal sealed partial class OptionsDialog : AppDialog
             ("Advanced", Ui.Column(
                 Ui.Form(("Language:", language), (null, rtl)),
                 Ui.Heading("Tray icon"), trayAlways, trayMin, trayClose, notify,
-                Ui.Heading("System integration"), torrents, magnets,
-                Ui.Row(check, days, Ui.Label("days")))),
+                Ui.Heading("System integration"), Ui.Column(integration))),
             ("Watch folder", Ui.Column(
                 Ui.Label("Torrent files that appear in this local folder are added automatically and then deleted from it."),
                 Ui.Form(("Local folder:", Ui.Fill(watch, Ui.Button("Browse...", async () => { if (await Shell.PickFolderAsync() is { } f) watch.Text = f; }))),
@@ -83,8 +88,11 @@ internal sealed partial class OptionsDialog : AppDialog
                 ShowMessage(Loc.T("The watch folder does not exist."));
                 return false;
             }
-            Shell.HandlesTorrents = torrents.On();
-            Shell.HandlesMagnets = magnets.On();
+            if (!packaged)
+            {
+                Shell.HandlesTorrents = torrents.On();
+                Shell.HandlesMagnets = magnets.On();
+            }
             ini.Write(s, "RefreshInterval", refresh.Int());
             ini.Write(s, "RefreshIntervalMin", refreshMin.Int());
             ini.Write(s, "CalcAvg", average.On());

@@ -1,4 +1,4 @@
-# Draws the application icon and writes src/TransGui/Assets/transgui.ico.
+# Draws the application icon and writes src/TransGui/Assets/transgui.ico and the logos in Assets/Store.
 # Usage: pwsh tools/MakeIcon.ps1 [-Preview preview.png]
 param([string]$Preview)
 Add-Type -AssemblyName System.Drawing
@@ -69,6 +69,27 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
 }
 foreach ($image in $images) { $w.Write([byte[]]$image) }
 [IO.File]::WriteAllBytes("$PSScriptRoot/../src/TransGui/Assets/transgui.ico", $out.ToArray())
+
+# Logos of the Microsoft Store package. Windows chooses a file by the qualifiers in its name.
+$store = "$PSScriptRoot/../src/TransGui/Assets/Store"
+$null = New-Item -ItemType Directory -Force $store
+function Save-Logo([string]$name, [int]$width, [int]$height, [int]$icon) {
+    $logo = [Drawing.Bitmap]::new($width, $height, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $g = [Drawing.Graphics]::FromImage($logo)
+    $g.DrawImage((New-Frame $icon), [int](($width - $icon) / 2), [int](($height - $icon) / 2), $icon, $icon)
+    $g.Dispose()
+    $logo.Save("$store/$name.png", [Drawing.Imaging.ImageFormat]::Png)
+}
+foreach ($scale in 100, 200, 400) {
+    $f = $scale / 100
+    Save-Logo "StoreLogo.scale-$scale" (50 * $f) (50 * $f) (50 * $f)
+    Save-Logo "Square44x44Logo.scale-$scale" (44 * $f) (44 * $f) (44 * $f)
+    Save-Logo "Square150x150Logo.scale-$scale" (150 * $f) (150 * $f) (80 * $f)
+    Save-Logo "Wide310x150Logo.scale-$scale" (310 * $f) (150 * $f) (80 * $f)
+}
+foreach ($s in 16, 24, 32, 48, 256) {
+    foreach ($form in 'unplated', 'lightunplated') { Save-Logo "Square44x44Logo.targetsize-${s}_altform-$form" $s $s $s }
+}
 
 if ($Preview) {
     $sheet = [Drawing.Bitmap]::new(720, 600)

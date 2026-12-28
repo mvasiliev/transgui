@@ -17,7 +17,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <TitleBar x:Name="AppTitle" Title="Transmission Remote GUI">
+        <TitleBar x:Name="AppTitle" Title="Torrhelm">
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="ms-appx:///Assets/transgui.ico" />
             </TitleBar.IconSource>

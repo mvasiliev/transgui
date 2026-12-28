@@ -1,0 +1,8 @@
+<Project>
+  <!-- From Partner Center > Torrhelm > Product identity. Microsoft Store rejects a package with other values. -->
+  <PropertyGroup>
+    <StoreIdentityName Condition="'$(StoreIdentityName)' == ''">42037McBasil.Torrhelm</StoreIdentityName>
+    <StorePublisher Condition="'$(StorePublisher)' == ''">CN=8480D16F-7D42-4881-918E-77AF126E4070</StorePublisher>
+    <StorePublisherName Condition="'$(StorePublisherName)' == ''">McBasil</StorePublisherName>
+  </PropertyGroup>
+</Project>

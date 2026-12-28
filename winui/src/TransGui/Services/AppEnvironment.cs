@@ -1,12 +1,16 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using TransGui.Core;
 
 namespace TransGui.Services;
 
 /// <summary>Home directory, settings file and language, resolved once at startup.</summary>
-internal static class AppEnvironment
+internal static partial class AppEnvironment
 {
-    public const string AppName = "Transmission Remote GUI";
+    public const string AppName = "Torrhelm";
+
+    /// <summary>True when the application runs from an MSIX package, as installed by Microsoft Store.</summary>
+    public static bool IsPackaged { get; } = DetectPackage();
 
     public static string HomeDir { get; private set; } = "";
     public static IniFile Ini { get; private set; } = null!;
@@ -18,6 +22,16 @@ internal static class AppEnvironment
 
     public static string Version { get; } =
         typeof(AppEnvironment).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "";
+
+    [LibraryImport("kernel32.dll")]
+    private static unsafe partial int GetCurrentPackageFullName(ref uint length, char* name);
+
+    private static unsafe bool DetectPackage()
+    {
+        const int appModelErrorNoPackage = 15700;
+        uint length = 0;
+        return GetCurrentPackageFullName(ref length, null) != appModelErrorNoPackage;
+    }
 
     /// <summary>Consumes the options and returns the remaining arguments: files and links.</summary>
     public static string[] Initialize(string[] args)
@@ -38,7 +52,7 @@ internal static class AppEnvironment
         if (!string.IsNullOrEmpty(home))
         {
             HomeDir = Path.GetFullPath(home);
-            iniFile = Path.Combine(HomeDir, "transgui.ini");
+            iniFile = Path.Combine(HomeDir, SettingsFolder.FileName);
         }
         else if (File.Exists(portable))
         {
@@ -47,15 +61,10 @@ internal static class AppEnvironment
         }
         else
         {
-            HomeDir = Path.Combine(localData, "TransGuiWinUI");
-            iniFile = Path.Combine(HomeDir, "transgui.ini");
-            // Take over the connections and preferences of the original application once.
-            var original = Path.Combine(localData, "transgui", "transgui.ini");
-            if (!File.Exists(iniFile) && File.Exists(original))
-            {
-                Directory.CreateDirectory(HomeDir);
-                File.Copy(original, iniFile);
-            }
+            // Windows redirects what a packaged application writes to AppData, so it uses its own data folder.
+            var package = IsPackaged ? Windows.Storage.ApplicationData.Current.LocalFolder.Path : null;
+            HomeDir = SettingsFolder.Prepare(localData, package, SingleInstance.IsAnyRunning());
+            iniFile = Path.Combine(HomeDir, SettingsFolder.FileName);
         }
         Directory.CreateDirectory(HomeDir);
         Ini = new IniFile(iniFile);
@@ -68,8 +77,19 @@ internal static class AppEnvironment
         var file = Ini.ReadString("Interface", "TranslationFile");
         if (file == "-") return;
         if (file.Length == 0 || !Loc.Load(Path.Combine(LangDir, Path.GetFileName(file))))
-            Loc.LoadForCulture(LangDir, CultureInfo.CurrentUICulture);
+            Loc.LoadForCulture(LangDir, UserCulture());
         RightToLeft = Ini.ReadInt("Interface", "IgnoreRightLeft") is 2 or 3 or 4;
+    }
+
+    private static CultureInfo UserCulture()
+    {
+        // The package declares only English, which can hide the display language of the user from .NET.
+        if (IsPackaged && Windows.System.UserProfile.GlobalizationPreferences.Languages is { Count: > 0 } languages)
+        {
+            try { return CultureInfo.GetCultureInfo(languages[0]); }
+            catch (CultureNotFoundException) { }
+        }
+        return CultureInfo.CurrentUICulture;
     }
 
     public static void LogError(Exception? e)

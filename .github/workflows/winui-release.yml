@@ -113,5 +113,5 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt
           else
             gh release create "$GITHUB_REF_NAME" TransGui-* SHA256SUMS.txt --verify-tag \
-              --title "Transmission Remote GUI for Windows 11 ${GITHUB_REF_NAME#winui-v}" --generate-notes
+              --title "Torrhelm ${GITHUB_REF_NAME#winui-v}" --generate-notes
           fi
