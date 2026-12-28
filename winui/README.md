@@ -1,6 +1,8 @@
-# Transmission Remote GUI for Windows 11 (WinUI 3)
+# Torrhelm
 
-A native Windows port of Transmission Remote GUI, written in C# with .NET 11 and WinUI 3.
+A native Windows 11 remote control for a Transmission server, written in C# with .NET 11 and WinUI 3.
+It is an unofficial fork of Transmission Remote GUI, not affiliated with it or with the Transmission project, and was
+called *Transmission Remote GUI (WinUI)* up to version 1.1.0. File, folder and project names still use `TransGui`.
 It lives beside the Lazarus sources and shares their `lang/` files and `flags.zip`.
 
 ![Main window with the default theme](docs/default.png)
@@ -44,6 +46,12 @@ SmartScreen may show a warning.
 
 To build the same files locally run `pwsh setup/build.ps1`; the installer needs Inno Setup 6.3 or later.
 
+## Microsoft Store
+
+`pwsh setup/store.ps1` builds an unsigned MSIX bundle in `artifacts/store`, and `setup/store-test.ps1` installs, starts
+and removes a package. [setup/store/LISTING.md](setup/store/LISTING.md) has the submission steps and the texts of the
+Store page, [PRIVACY.md](PRIVACY.md) the privacy policy.
+
 ## Layout
 
 | Folder | Content |
@@ -52,8 +60,8 @@ To build the same files locally run `pwsh setup/build.ps1`; the installer needs 
 | `src/TransGui` | WinUI 3 application |
 | `tests/TransGui.Core.Tests` | Unit tests, including RPC tests against the mock daemon |
 | `tools/MockDaemon` | In-memory Transmission daemon: `dotnet run --project tools/MockDaemon -- [port] [torrents] [user:password] [moveSeconds] [block]` |
-| `setup` | Installer script and release build |
-| `tools/MakeIcon.ps1` | Draws `src/TransGui/Assets/transgui.ico` |
+| `setup` | Installer script, release build and Microsoft Store package |
+| `tools/MakeIcon.ps1` | Draws `src/TransGui/Assets/transgui.ico` and the logos in `Assets/Store` |
 
 ## Settings
 
@@ -62,6 +70,9 @@ The first match decides where `transgui.ini` is stored:
 1. `--home=<dir>`
 2. `TransGui.ini` next to the executable (portable mode)
 3. `%LOCALAPPDATA%\TransGuiWinUI`. On first start the settings of the original application are copied here.
+
+The Microsoft Store package uses its own data folder instead of the third one. On first start it copies the settings of the
+first installation it finds: this application, then the original one. Uninstalling the package deletes them.
 
 `--hidden` starts the application in the notification area. The original keys for `[Shortcuts]`, `[UserMenu]` and
 `GlobalHotkey` are supported.

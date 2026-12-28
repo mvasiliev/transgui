@@ -375,7 +375,7 @@ public sealed partial class MainWindow : Window
 
     private async Task CheckVersionIfDueAsync()
     {
-        if (!_ini.ReadBool("Interface", "CheckNewVersion")) return;
+        if (AppEnvironment.IsPackaged || !_ini.ReadBool("Interface", "CheckNewVersion")) return;
         var last = DateTime.TryParse(_ini.ReadString("Interface", "LastNewVersionCheckTime"), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : DateTime.MinValue;
         if ((DateTime.Today - last).TotalDays < _ini.ReadInt("Interface", "CheckNewVersionDays", 5)) return;
         try { await CheckVersionAsync(false); }

@@ -5,6 +5,8 @@
     <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
     <RootNamespace>TransGui</RootNamespace>
     <AssemblyName>TransGui</AssemblyName>
+    <!-- Windows shows this name in Task Manager and in lists of applications. -->
+    <AssemblyTitle>Torrhelm</AssemblyTitle>
     <Platforms>x64;ARM64</Platforms>
     <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$(Platform.ToLowerInvariant())</RuntimeIdentifier>
@@ -12,7 +14,8 @@
     <!-- Unpackaged and self-contained Windows App SDK: the output folder can simply be copied. -->
     <!-- Needed for publish to include the compiled XAML resources. -->
     <EnableMsixTooling>true</EnableMsixTooling>
-    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsPackageType Condition="'$(StorePackage)' != 'true'">None</WindowsPackageType>
+    <WindowsPackageType Condition="'$(StorePackage)' == 'true'">MSIX</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
@@ -36,4 +39,31 @@
     <Content Include="..\..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\..\lang\transgui.*" Exclude="..\..\..\lang\transgui.template" LinkBase="lang" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- MSIX package for Microsoft Store: setup/store.ps1 builds it with StorePackage=true. -->
+  <Import Project="..\..\setup\store\Store.props" Condition="'$(StorePackage)' == 'true'" />
+  <PropertyGroup Condition="'$(StorePackage)' == 'true'">
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <!-- Microsoft Store signs the package. -->
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+    <StoreManifest>$(MSBuildProjectDirectory)\obj\store\Package.appxmanifest</StoreManifest>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(StorePackage)' == 'true'">
+    <Content Include="Assets\Store\*.png" />
+    <AppxManifest Include="$(StoreManifest)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(StorePackage)' != 'true'">
+    <None Remove="Assets\Store\*.png" />
+    <Content Remove="Assets\Store\*.png" />
+  </ItemGroup>
+  <Target Name="WriteStoreManifest" BeforeTargets="PrepareForBuild;_ValidatePresenceOfAppxManifestItems" Condition="'$(StorePackage)' == 'true'">
+    <PropertyGroup>
+      <StoreManifestText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\..\..\setup\store\Package.appxmanifest'))</StoreManifestText>
+      <!-- Microsoft Store reserves the fourth part of the version, so it stays 0. -->
+      <StoreManifestText>$(StoreManifestText.Replace('__VERSION__', '$(VersionPrefix).0').Replace('__NAME__', '$(StoreIdentityName)').Replace('__PUBLISHER__', '$(StorePublisher)').Replace('__PUBLISHER_NAME__', '$(StorePublisherName)').Replace('__MIN_VERSION__', '$(TargetPlatformMinVersion)'))</StoreManifestText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(StoreManifest)" Lines="$([MSBuild]::Escape($(StoreManifestText)))" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
 </Project>
