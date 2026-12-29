@@ -7,6 +7,11 @@ It lives beside the Lazarus sources and shares their `lang/` files and `flags.zi
 
 ![Main window with the default theme](docs/default.png)
 
+## Install
+
+- [Microsoft Store](https://apps.microsoft.com/detail/9PD6KKFLVQ18): signed by Microsoft and updated automatically
+- [GitHub releases](https://github.com/mvasiliev/transgui/releases): installer or zip, not signed
+
 ## Requirements
 
 - Windows 11 (build 22000) or later, x64 or ARM64
