@@ -1,5 +1,9 @@
 # Transmission Remote GUI
 
+> **Looking for Torrhelm?** This fork also contains [Torrhelm](winui/README.md), a native Windows 11 application based on
+> Transmission Remote GUI. Get it from the [Microsoft Store](https://apps.microsoft.com/detail/9PD6KKFLVQ18) or from the
+> [GitHub releases](https://github.com/mvasiliev/transgui/releases). The rest of this page describes the original application.
+
 [![CI](https://github.com/transmission-remote-gui/transgui/actions/workflows/ci.yml/badge.svg)](https://github.com/transmission-remote-gui/transgui/actions/workflows/ci.yml)
 
 ![Screenshot](https://i.imgur.com/XBbF4Vh.png)
